@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // 本地开发默认 SQLite；多人在线生产环境改为 "postgresql" 并配置 PostgreSQL DATABASE_URL
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  name          String
+  passwordHash  String
+  avatarColor   String          @default("#F59E0B")
+  systemRole    String          @default("USER") // SUPER_ADMIN | USER
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  ownedProjects Project[]       @relation("ProjectOwner")
+  memberships   ProjectMember[]
+  apiKeys       ApiKey[]
+}
+
+model Project {
+  id               String          @id @default(cuid())
+  title            String
+  description      String          @default("")
+  aspectRatio      String          @default("9:16")
+  targetModel      String          @default("muse")
+  sourceType       String          @default("MANUAL") // MANUAL | AGENT
+  sourceVideoUrl   String          @default("")
+  sourceVideoTitle String          @default("")
+  analysisSummary  String          @default("")
+  recreationScript String          @default("")
+  coverImageUrl    String          @default("")
+  ownerId          String
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  owner            User            @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members          ProjectMember[]
+  shots            Shot[]
+
+  @@index([ownerId])
+  @@index([updatedAt])
+}
+
+model ProjectMember {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  role      String   @default("EDITOR") // OWNER | EDITOR | VIEWER
+  createdAt DateTime @default(now())
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model Shot {
+  id             String   @id @default(cuid())
+  projectId      String
+  orderIndex     Int      @default(0)
+  shotNumber     String   @default("1")
+  imageUrl       String   @default("")
+  imageType      String   @default("FRAME") // FRAME | CHARACTER | STYLE | GENERATED
+  shotSize       String   @default("")
+  cameraMove     String   @default("")
+  durationSec    Float    @default(3)
+  visualContent  String   @default("")
+  audioContent   String   @default("")
+  notes          String   @default("")
+  sourceTimecode String   @default("")
+  sourceAnalysis String   @default("")
+  recreationNote String   @default("")
+  musePrompt     String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, orderIndex])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  keyPrefix  String
+  keyHash    String    @unique
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
