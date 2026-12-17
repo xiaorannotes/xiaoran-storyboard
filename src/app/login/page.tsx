@@ -7,7 +7,6 @@ import { BrandLogo } from "@/components/BrandLogo";
 import {
   Alert,
   Button,
-  Card,
   Chip,
   Input,
   Label,
@@ -111,102 +110,101 @@ export default function LoginPage() {
       </div>
 
       {/* Right Form Panel */}
-      <div className="lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-[#F8F9FA]">
-        <Card className="w-full max-w-md p-2 shadow-sm border border-zinc-200/90 bg-white">
-          <Card.Header className="pb-2">
-            <Card.Title className="text-2xl font-bold text-zinc-900">
+      <div className="lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-[#F9FAFB]">
+        <div className="w-full max-w-[440px] rounded-3xl border border-zinc-200/80 bg-white p-8 sm:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] space-y-6">
+          <div className="space-y-1.5">
+            <h2 className="text-2xl font-bold tracking-tight text-zinc-900">
               {mode === "login" ? "欢迎回到小染分镜" : "创建你的小染分镜账号"}
-            </Card.Title>
-            <Card.Description className="text-sm text-zinc-500">
+            </h2>
+            <p className="text-sm text-zinc-500 leading-relaxed">
               {mode === "login"
                 ? "登录即可查看分镜项目、管理协作团队与 Agent API Key"
                 : "注册后即可创建项目并生成外部 Agent 推送密钥"}
-            </Card.Description>
-          </Card.Header>
+            </p>
+          </div>
 
-          <Card.Content className="space-y-5">
-            <Tabs
-              selectedKey={mode}
-              onSelectionChange={(key) => {
-                setMode(String(key) as "login" | "register");
-                setError("");
-              }}
-              className="w-full"
+          <Tabs
+            selectedKey={mode}
+            onSelectionChange={(key) => {
+              setMode(String(key) as "login" | "register");
+              setError("");
+            }}
+            className="w-full"
+          >
+            <Tabs.ListContainer>
+              <Tabs.List aria-label="登录或注册" className="w-full">
+                <Tabs.Tab id="login" className="flex-1 whitespace-nowrap">
+                  账号登录
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+                <Tabs.Tab id="register" className="flex-1 whitespace-nowrap">
+                  注册账号
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              </Tabs.List>
+            </Tabs.ListContainer>
+          </Tabs>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {mode === "register" && (
+              <TextField isRequired value={name} onChange={setName} fullWidth>
+                <Label className="mb-1.5">昵称</Label>
+                <Input placeholder="例如：小染导演" variant="secondary" />
+              </TextField>
+            )}
+
+            <TextField
+              isRequired
+              type="email"
+              value={email}
+              onChange={setEmail}
+              fullWidth
             >
-              <Tabs.ListContainer>
-                <Tabs.List aria-label="登录或注册" className="w-full">
-                  <Tabs.Tab id="login" className="flex-1">
-                    账号登录
-                    <Tabs.Indicator />
-                  </Tabs.Tab>
-                  <Tabs.Tab id="register" className="flex-1">
-                    注册账号
-                    <Tabs.Indicator />
-                  </Tabs.Tab>
-                </Tabs.List>
-              </Tabs.ListContainer>
-            </Tabs>
+              <Label className="mb-1.5">邮箱</Label>
+              <Input placeholder="name@example.com" variant="secondary" />
+            </TextField>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === "register" && (
-                <TextField isRequired value={name} onChange={setName} fullWidth>
-                  <Label>昵称</Label>
-                  <Input placeholder="例如：小染导演" variant="secondary" />
-                </TextField>
-              )}
+            <TextField
+              isRequired
+              type="password"
+              value={password}
+              onChange={setPassword}
+              minLength={6}
+              fullWidth
+            >
+              <Label className="mb-1.5">密码</Label>
+              <Input
+                placeholder={mode === "register" ? "至少 6 位字符" : "请输入密码"}
+                variant="secondary"
+              />
+            </TextField>
 
-              <TextField
-                isRequired
-                type="email"
-                value={email}
-                onChange={setEmail}
-                fullWidth
-              >
-                <Label>邮箱</Label>
-                <Input placeholder="name@example.com" variant="secondary" />
-              </TextField>
+            {error && (
+              <Alert status="danger">
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Description>{error}</Alert.Description>
+                </Alert.Content>
+              </Alert>
+            )}
 
-              <TextField
-                isRequired
-                type="password"
-                value={password}
-                onChange={setPassword}
-                minLength={6}
-                fullWidth
-              >
-                <Label>密码</Label>
-                <Input
-                  placeholder={mode === "register" ? "至少 6 位字符" : "请输入密码"}
-                  variant="secondary"
-                />
-              </TextField>
-
-              {error && (
-                <Alert status="danger">
-                  <Alert.Indicator />
-                  <Alert.Content>
-                    <Alert.Description>{error}</Alert.Description>
-                  </Alert.Content>
-                </Alert>
-              )}
-
-              <Button
-                type="submit"
-                variant="primary"
-                fullWidth
-                isDisabled={loading}
-                className="font-semibold"
-              >
-                {loading
-                  ? "处理中..."
-                  : mode === "login"
-                  ? "登录进入工作台"
-                  : "注册并进入工作台"}
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </form>
-          </Card.Content>
-        </Card>
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              isDisabled={loading}
+              className="font-semibold mt-2"
+            >
+              {loading
+                ? "处理中..."
+                : mode === "login"
+                ? "登录进入工作台"
+                : "注册并进入工作台"}
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </form>
+        </div>
       </div>
     </div>
   );
