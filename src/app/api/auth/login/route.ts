@@ -30,8 +30,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "邮箱或密码错误" }, { status: 401 });
     }
 
-    await setSessionCookie(user.id);
+    const token = await setSessionCookie(user.id);
     return NextResponse.json({
+      token,
       user: {
         id: user.id,
         email: user.email,

@@ -51,8 +51,8 @@ export async function POST(request: Request) {
       },
     });
 
-    await setSessionCookie(user.id);
-    return NextResponse.json({ user }, { status: 201 });
+    const token = await setSessionCookie(user.id);
+    return NextResponse.json({ user, token }, { status: 201 });
   } catch (err) {
     console.error("Register error:", err);
     return NextResponse.json({ error: "注册失败，请稍后重试" }, { status: 500 });

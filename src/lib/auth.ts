@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
@@ -40,7 +40,7 @@ export async function createSessionToken(userId: string): Promise<string> {
     .sign(getJwtSecret());
 }
 
-export async function setSessionCookie(userId: string): Promise<void> {
+export async function setSessionCookie(userId: string): Promise<string> {
   const token = await createSessionToken(userId);
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
@@ -50,6 +50,7 @@ export async function setSessionCookie(userId: string): Promise<void> {
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
+  return token;
 }
 
 export async function clearSessionCookie(): Promise<void> {
@@ -58,8 +59,9 @@ export async function clearSessionCookie(): Promise<void> {
 }
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const authorization = (await headers()).get("authorization");
+  const bearer = authorization?.match(/^Bearer\s+(\S+)$/i);
+  const token = bearer?.[1] ?? (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
 
   try {
